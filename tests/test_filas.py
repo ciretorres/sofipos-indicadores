@@ -79,3 +79,26 @@ def test_enero_toma_los_totales_de_diciembre(filas):
     assert enero["cartera_total_prev"] == 390.0
     assert enero["mes"] == "Enero"
     assert enero["trimestre"] == "T1"
+
+
+def test_fallback_icap_inyectado_llega_a_fila():
+    """Valores inyectados por fallback ICAP se reflejan en la fila; icap_pub no existe."""
+    from sofipos.tablero import Tablero
+
+    tablero = Tablero(
+        valores={
+            ("027001", "202609"): {
+                "capital_neto": 100_000.0,
+                "requerimiento": 50_000.0,
+                "nicap_pub": 200.0,
+            }
+        },
+        sector={},
+    )
+    universo = [{"clave": "027001", "consecutivo": 1, "nombre": "Uno"}]
+    filas = preparar_filas(tablero, universo, {"027001": "Uno"}, 2026)
+    sep = next(f for f in filas if f["mes"] == "Septiembre")
+    assert sep["capital_neto"] == 100.0
+    assert sep["requerimiento"] == 50.0
+    assert sep["nicap_pub"] == 200.0
+    assert "icap_pub" not in sep

@@ -28,6 +28,7 @@ def escribir_datos_fuente(
     filas: list[dict],
     anio: int,
     n_entidades: int,
+    icap_fallback_meses: set[str] | None = None,
 ) -> None:
     """Agrega al libro la hoja de datos fuente del año indicado.
 
@@ -140,13 +141,24 @@ def escribir_datos_fuente(
         "n.d. = no disponible: la entidad no operaba o no reportó ese concepto en el mes. "
         "No se imputan ceros.",
     ]
+    nota_sep_2026 = (
+        "Septiembre de 2026 es el corte más reciente del tablero: Nu México (027014, "
+        "transformada en agosto de 2026) y Acción y Evolución (027028, revocada en septiembre "
+        "de 2026) dejaron de estar en operación; se conservan en el libro con su histórico y "
+        "n.d. en los meses sin reporte. Capital Neto, Requerimiento y NICAP de septiembre 2026 "
+        "se completaron desde ICAP_SOFIPOS_202609.pdf; nicap_pub se calcula como "
+        "round(capital_neto / requerimiento * 100, 2). icap_pub no se completa desde ese PDF."
+        if icap_fallback_meses and "202609" in icap_fallback_meses
+        else
+        "Septiembre de 2026 es el corte más reciente del tablero: Nu México (027014, "
+        "transformada en agosto de 2026) y Acción y Evolución (027028, revocada en septiembre "
+        "de 2026) dejaron de estar en operación; se conservan en el libro con su histórico y "
+        "n.d. en los meses sin reporte. Capital Neto / Requerimiento no se publican para "
+        "septiembre, por lo que NICAP y los indicadores que dependen de ellos aparecen como n.d."
+    )
     notas_por_anio = {
         2026: [
-            "Septiembre de 2026 es el corte más reciente del tablero: Nu México (027014, "
-            "transformada en agosto de 2026) y Acción y Evolución (027028, revocada en septiembre "
-            "de 2026) dejaron de estar en operación; se conservan en el libro con su histórico y "
-            "n.d. en los meses sin reporte. Capital Neto / Requerimiento no se publican para "
-            "septiembre, por lo que NICAP y los indicadores que dependen de ellos aparecen como n.d.",
+            nota_sep_2026,
             "La serie del tablero está reexpresada. Por eso las cifras de 2025 pueden diferir de los "
             "boletines BE_SOFIPOS_2025 que se usaron antes; se conserva la serie revisada de la CNBV.",
         ],

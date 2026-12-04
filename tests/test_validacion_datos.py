@@ -59,3 +59,19 @@ def test_roa_roe_sigue_estricto_aun_con_publicado_grande():
     universo = [{"clave": "027032", "consecutivo": 1, "nombre": "Stori"}]
 
     assert validar_datos(tablero, filas, universo, {}) is False
+
+
+def test_nicap_fallback_calculado_no_genera_dif_espuria():
+    """NICAP proveniente de fallback (calculado) no debe marcar DIF."""
+    valores = {
+        ("027001", "202609"): {
+            "capital_neto": 2_274_652_825.73,
+            "requerimiento": 191_145_150.02,
+        }
+    }
+    tablero = _tablero(valores)
+    nicap_pub = round(2_274_652_825.73 / 191_145_150.02 * 100, 2)
+    filas = {2026: [_fila(clave="027001", anio=2026, mes="Septiembre", nicap_pub=nicap_pub)]}
+    universo = [{"clave": "027001", "consecutivo": 1, "nombre": "Uno"}]
+
+    assert validar_datos(tablero, filas, universo, {}) is True

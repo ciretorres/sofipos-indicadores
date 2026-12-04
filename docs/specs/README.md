@@ -23,6 +23,8 @@ docs/specs/NNN-slug-de-la-spec/
 | [002-anios-unico-fuente](002-anios-unico-fuente/spec.md) | terminada |
 | [003-mcp-excel-uv](003-mcp-excel-uv/spec.md) | terminada |
 | [004-corte-q3-anios-cli](004-corte-q3-anios-cli/spec.md) | terminada |
+| [005-icap-fallback-pdf](005-icap-fallback-pdf/spec.md) | revisada |
+| [006-icap-pypdf](006-icap-pypdf/spec.md) | revisada |
 
 Estados: `borrador` → `aprobada` → `en implementación` → `revisada` → `terminada`.
 

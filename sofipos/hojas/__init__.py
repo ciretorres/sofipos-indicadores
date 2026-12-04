@@ -21,6 +21,7 @@ def escribir_xlsx(
     nombres: dict[str, str],
     filas: dict[int, list[dict]],
     ruta: Path,
+    icap_fallback_meses: set[str] | None = None,
 ) -> None:
     """Construye el libro de SOFIPOS y lo guarda en la ruta indicada.
 
@@ -45,7 +46,7 @@ def escribir_xlsx(
     # Crea las hojas del libro en el orden deseado.
     escribir_catalogo(wb, universo, nombres, bajas)
     for a in anios:
-        escribir_datos_fuente(wb, filas[a], a, n_entidades)
+        escribir_datos_fuente(wb, filas[a], a, n_entidades, icap_fallback_meses=icap_fallback_meses)
     for a in anios:
         escribir_indicadores(wb, filas[a], a)
     escribir_diccionario(wb, anios)

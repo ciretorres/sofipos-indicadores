@@ -19,6 +19,7 @@ from .config import (
 )
 from .filas import preparar_filas
 from .hojas import escribir_xlsx
+from .icap import aplicar_fallback_icap
 from .tablero import leer_tablero
 from .utilidades import fecha_anterior, fecha_mes
 from .validacion_datos import validar_datos
@@ -115,9 +116,19 @@ def main() -> int:
         default=None,
         help="Años a incluir: AAAA o AAAA-AAAA (por defecto, todos los configurados)",
     )
+    parser.add_argument(
+        "--pdf-icap",
+        type=Path,
+        default=None,
+        help="Ruta del PDF ICAP (ICAP_SOFIPOS_YYYYMM.pdf) para completar datos faltantes",
+    )
     args = parser.parse_args()
 
     anios_sel = parse_anios(args.anios)
+
+    pdf_icap = args.pdf_icap.expanduser().resolve() if args.pdf_icap else None
+    if pdf_icap is not None and not pdf_icap.is_file():
+        raise SystemExit(f"No existe el archivo --pdf-icap: {pdf_icap}")
 
     # Comprueba que exista la carpeta de entradas.
     dir_entradas = args.entradas.expanduser().resolve()
@@ -185,6 +196,15 @@ def main() -> int:
     print(f"\nLeyendo tablero: {ruta_csv.name} ...")
     tablero = leer_tablero(ruta_csv, fechas)
 
+    metas_icap = aplicar_fallback_icap(
+        tablero,
+        universo_datos,
+        anios_sel,
+        dir_entradas,
+        pdf_explicito=pdf_icap,
+    )
+    icap_fallback_meses = set(metas_icap.keys())
+
     # Prepara las filas del libro para cada año seleccionado.
     filas = {
         anio: preparar_filas(tablero, universo_datos, nombres, anio)
@@ -205,7 +225,7 @@ def main() -> int:
     # Valida los datos, genera el archivo y valida el libro resultante.
     todo_ok = validar_datos(tablero, filas, universo_datos, be_por_archivo)
 
-    escribir_xlsx(universo, bajas, nombres, filas, salida)
+    escribir_xlsx(universo, bajas, nombres, filas, salida, icap_fallback_meses=icap_fallback_meses)
     todo_ok &= validar_libro(salida, universo, filas)
 
     print(f"\nArchivo generado: {salida}")
